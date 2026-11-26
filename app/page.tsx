@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { EarlyAccessForm } from '@/components/home/EarlyAccessForm'
@@ -6,7 +7,7 @@ import { ThemeToggle } from '@/components/home/ThemeToggle'
 import { PaymentLogos } from '@/components/home/PaymentLogos'
 import { CountUp } from '@/components/home/CountUp'
 import { ChannelRow } from '@/components/home/ChannelBadge'
-import { COMPANY } from '@/lib/site'
+import { COMPANY, HOME_DESCRIPTION, siteOrigin } from '@/lib/site'
 
 /*
  * Landing page. Mobile first: base styles are for ~360px phones, then sm / md / lg / xl.
@@ -116,6 +117,50 @@ const faqs = [
   },
 ]
 
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+}
+
+function homeJsonLd() {
+  const origin = siteOrigin()
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'SoftwareApplication',
+        '@id': `${origin}/#app`,
+        name: 'Kritly',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        url: origin,
+        description: HOME_DESCRIPTION,
+        provider: { '@id': `${origin}/#organization` },
+        featureList: [
+          'Answers from the merchant’s products, prices, delivery fees and policies',
+          'Checkout in chat with Stripe, Paystack or Flutterwave',
+          'One inbox for WhatsApp, Instagram and web chat',
+          'Handoff to a person with the full conversation',
+        ],
+        offers: {
+          '@type': 'Offer',
+          availability: 'https://schema.org/PreOrder',
+          description:
+            'Waitlist sign-up is free. Founding merchants get special early-access pricing. Subscription prices are shown in the app.',
+        },
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${origin}/#faq`,
+        mainEntity: faqs.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
+        })),
+      },
+    ],
+  }
+}
+
 function Logo({ dark = false }: { dark?: boolean }) {
   return (
     <span className="flex items-center gap-2">
@@ -128,6 +173,7 @@ function Logo({ dark = false }: { dark?: boolean }) {
 export default function HomePage() {
   return (
     <div className="k-home min-h-screen overflow-x-hidden bg-k-bg font-kbody text-[16px] leading-[1.6] text-k-ink">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd()) }} />
       {/* Announcement */}
       <a href="#offer" className="block bg-k-hi px-4 py-2.5 text-center text-sm font-medium text-k-onhi no-underline hover:underline">
         Founding merchants get early access and founding-merchant pricing <span aria-hidden>→</span>
@@ -358,7 +404,6 @@ export default function HomePage() {
                   We’re opening Kritly to merchants in small groups so we can set each one up properly. People on the
                   waitlist go first.
                 </p>
-                <p className="mb-0 mt-3 text-sm text-white/70">Built in Lagos by co-founders Ridwan Meshinoye and Oluwafikunmi Eshilokun.</p>
                 <a
                   href="#waitlist"
                   className="mt-6 inline-flex h-12 items-center rounded-xl bg-k-hi px-5 font-semibold text-k-onhi no-underline hover:bg-k-hi-hover"

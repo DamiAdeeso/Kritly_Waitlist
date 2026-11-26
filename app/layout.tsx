@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Archivo, Inter, Instrument_Sans, Poppins } from 'next/font/google'
-import { COMPANY, SITE_URL } from '@/lib/site'
+import { COMPANY, HOME_DESCRIPTION, HOME_TITLE, siteOrigin } from '@/lib/site'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
@@ -14,17 +14,15 @@ const poppins = Poppins({
   display: 'swap',
 })
 
-const TITLE = 'Kritly — Your DMs sell, even while you sleep'
-const description =
-  'Kritly is an AI sales and support agent for merchants. It answers every “How much?” in seconds, takes the order, collects payment with a secure link, and brings you in only when a human is needed, across WhatsApp, Instagram and your website.'
+const origin = siteOrigin()
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: new URL(origin),
   title: {
-    default: TITLE,
+    default: HOME_TITLE,
     template: '%s · Kritly',
   },
-  description,
+  description: HOME_DESCRIPTION,
   keywords: [
     'Kritly',
     'AI customer support',
@@ -37,17 +35,17 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: COMPANY.legalName }],
   openGraph: {
-    title: TITLE,
-    description,
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     type: 'website',
     locale: 'en_US',
     siteName: 'Kritly',
-    url: SITE_URL,
+    url: origin,
   },
   twitter: {
     card: 'summary_large_image',
-    title: TITLE,
-    description,
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
   },
   icons: {
     icon: '/favicon.ico',
@@ -78,21 +76,35 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               '@context': 'https://schema.org',
-              '@type': 'Organization',
-              name: COMPANY.legalName,
-              url: SITE_URL,
-              logo: `${SITE_URL}/images/logo.png`,
-              email: COMPANY.email,
-              telephone: COMPANY.phone,
-              address: {
-                '@type': 'PostalAddress',
-                streetAddress: '8 The Green',
-                addressLocality: 'Dover',
-                addressRegion: 'DE',
-                postalCode: '19901',
-                addressCountry: 'US',
-              },
-              sameAs: [COMPANY.linkedin],
+              '@graph': [
+                {
+                  '@type': 'Organization',
+                  '@id': `${origin}/#organization`,
+                  name: COMPANY.legalName,
+                  url: origin,
+                  logo: `${origin}/images/logo.png`,
+                  email: COMPANY.email,
+                  telephone: COMPANY.phone,
+                  address: {
+                    '@type': 'PostalAddress',
+                    streetAddress: '8 The Green',
+                    addressLocality: 'Dover',
+                    addressRegion: 'DE',
+                    postalCode: '19901',
+                    addressCountry: 'US',
+                  },
+                  sameAs: [COMPANY.linkedin],
+                },
+                {
+                  '@type': 'WebSite',
+                  '@id': `${origin}/#website`,
+                  name: 'Kritly',
+                  url: origin,
+                  description: HOME_DESCRIPTION,
+                  inLanguage: 'en',
+                  publisher: { '@id': `${origin}/#organization` },
+                },
+              ],
             }),
           }}
         />
